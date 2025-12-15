@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatbot
+  labels:
+    app: chatbot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chatbot
+  template:
+    metadata:
+      labels:
+        app: chatbot
+    spec:
+      containers:
+      - name: chatbot
+        image: sociair-chat-app_chatbot:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3030
+        env:
+        - name: MONGODB_URI
+          value: "mongodb://mongodb:27017"
+        - name: CHROMA_URL
+          value: "http://chroma:8000"
+        - name: PORT
+          value: "3030"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "150m"
+          limits:
+            memory: "512Mi"
+            cpu: "400m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chatbot
+  labels:
+    app: chatbot
+spec:
+  type: NodePort
+  ports:
+  - port: 3030
+    targetPort: 3030
+    nodePort: 30303
+  selector:
+    app: chatbot
